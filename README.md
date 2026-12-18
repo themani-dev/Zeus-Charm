@@ -1,8 +1,23 @@
-# Zeus Charm
+<div align="center">
+
+# 🧿 Zeus Charm — ESP32-S3 voice companion for Hermes agents
+
+[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-5.5.1-red?style=flat-square&logo=espressif&logoColor=white)](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/)
+[![Python](https://img.shields.io/badge/Python-3.11+-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![WebSocket](https://img.shields.io/badge/Protocol-WebSocket-green?style=flat-square&logo=websocket&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)
+[![Licence](https://img.shields.io/badge/Licence-TBD-lightgrey?style=flat-square)](https://github.com/themani-dev/Zeus-Charm)
+
+**A round-screen desk companion that listens, works, and answers out loud — no keyboard, no typing.**
 
 A round-screen desk companion for your [Hermes](https://github.com/NousResearch/hermes-agent) agents. Hold the screen and talk; the face listens, works, then answers out loud with a mouth that follows the words. It runs on a **Waveshare ESP32-S3-Touch-LCD-1.46** and talks over Wi-Fi to a small bridge service that handles speech and the Hermes API.
 
-```
+[**🚀 Quick Start**](#-quick-start) · [**📡 Bridge Protocol**](#-bridge-protocol) · [**⚙️ Configuration**](#️-configuration-reference-bridge)
+
+</div>
+
+---
+
+```plaintext
  ┌──────────────── board (ESP-IDF, C) ────────────────┐        ┌──────────── bridge (Python) ────────────┐
  │ touch · mic · speaker · accelerometer · 412 px LCD │        │ speech-to-text  (faster-whisper)        │
  │ animation player · mouth shapes · motion           │◄──WS──►│ Hermes API  (/v1/chat/completions, SSE) │
@@ -10,16 +25,32 @@ A round-screen desk companion for your [Hermes](https://github.com/NousResearch/
                                                                 └─────────────────────────────────────────┘
 ```
 
-## What it does
+---
+
+## 📋 Table of Contents
+
+- [What it does](#-what-it-does)
+- [Hardware](#-hardware)
+- [Repository layout](#-repository-layout)
+- [Quick start](#-quick-start)
+- [Bridge protocol](#-bridge-protocol)
+- [Configuration reference (bridge)](#️-configuration-reference-bridge)
+- [Things worth knowing](#-things-worth-knowing)
+- [Credits](#-credits)
+- [Status and licence](#-status-and-licence)
+
+---
+
+## 🎬 What it does
 
 | Mode | When | Shows |
 |---|---|---|
-| **Mode select** | boot; swipe from idle | still image; tap to pick an agent (one agent for now) |
-| **Idle** | nothing happening | random shuffle of the `idle` and `wake` clips |
-| **Listen** | finger held down | `listen` clip while the mic streams to the bridge |
-| **Working** | you let go, Hermes is thinking | `work` clip |
+| **Mode select** | Boot; swipe from idle | Still image; tap to pick an agent (one agent for now) |
+| **Idle** | Nothing happening | Random shuffle of the `idle` and `wake` clips |
+| **Listen** | Finger held down | `listen` clip while the mic streams to the bridge |
+| **Working** | You let go, Hermes is thinking | `work` clip |
 | **Speaking** | Zeus answers | `idle` face with a mouth that follows the phonemes of the reply |
-| **Milestone** | the reply congratulates you ("congrat…", "well done") | `level` clip once after the speech |
+| **Milestone** | The reply congratulates you ("congrat…", "well done") | `level` clip once after the speech |
 
 No text is ever drawn on the screen.
 
@@ -30,14 +61,18 @@ Motion (QMI8658 accelerometer):
 - **Screen face-down** for 1.5 s puts the display to sleep until you pick it up.
 - Touching the screen while he talks also interrupts him.
 
-## Hardware
+---
+
+## 🔧 Hardware
 
 - Waveshare **ESP32-S3-Touch-LCD-1.46** ([wiki](https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.46)): ESP32-S3R8, 16 MB flash, 8 MB PSRAM, 412×412 round LCD (SPD2010, QSPI) with touch, PCM5101 speaker, I2S microphone, QMI8658 IMU.
 - A computer on the **same LAN** for the bridge (it also runs, or can reach, Hermes). The ESP32 cannot join a Tailscale network, so it needs a LAN address for the bridge.
 
-## Repository layout
+---
 
-```
+## 📁 Repository layout
+
+```plaintext
 zeus_fw/            ESP-IDF firmware (C)
   main/main.c         state machine: modes, motion, mouth
   main/Player/        JPEG animation player, rotation, mouth drawing
@@ -58,7 +93,9 @@ tools/
 
 The display, touch, I2C, IO-expander, IMU and LVGL-port drivers are Waveshare's. Their example repo has no licence file, so they are **not** stored here; `tools/fetch_vendor.sh` copies them from [waveshareteam/ESP32-S3-Touch-LCD-1.46](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-1.46).
 
-## Quick start
+---
+
+## 🚀 Quick start
 
 ### 1. Bridge (on the machine next to Hermes)
 
@@ -89,20 +126,20 @@ curl http://<bridge-host>:8766/health
 Q="Zeus, say hello" .venv/bin/python smoke.py "ws://127.0.0.1:8766/ws?token=$ZEUS_TOKEN"
 ```
 
-With `ZEUS_STT`/`ZEUS_TTS` unset the bridge uses stub engines (tones instead of speech) and with `HERMES_URL` unset it echoes, which is handy for wiring tests.
+> With `ZEUS_STT`/`ZEUS_TTS` unset the bridge uses stub engines (tones instead of speech) and with `HERMES_URL` unset it echoes, which is handy for wiring tests.
 
 ### 2. Avatar media
 
 Put your clips in `media/src/` with these names, then pack them:
 
-| file | used for |
+| File | Used for |
 |---|---|
-| `mode-select.webp` | mode-select still |
-| `idle.mp4` | idle, and the face while speaking (frontal view, mouth under the moustache) |
-| `listen.mp4` | listening (cropped to a square on the face; edit the crop in `tools/pack_media.py`) |
-| `waking.mp4` | idle shuffle partner |
-| `working.mp4` | working |
-| `milestone-level-up.mp4` | milestone |
+| `mode-select.webp` | Mode-select still |
+| `idle.mp4` | Idle, and the face while speaking (frontal view, mouth under the moustache) |
+| `listen.mp4` | Listening (cropped to a square on the face; edit the crop in `tools/pack_media.py`) |
+| `waking.mp4` | Idle shuffle partner |
+| `working.mp4` | Working |
+| `milestone-level-up.mp4` | Milestone |
 
 ```bash
 python3 tools/pack_media.py media/media.bin      # needs ffmpeg
@@ -127,48 +164,72 @@ Flash the app and the media image (the `media` partition starts at `0x410000`):
 cd build && esptool --chip esp32s3 -p <port> -b 921600 write_flash @flash_args 0x410000 ../../media/media.bin
 ```
 
-`secrets.h` is git-ignored. If the board stops responding to esptool, hold **BOOT** while plugging in USB to enter the bootloader.
+> `secrets.h` is git-ignored. If the board stops responding to esptool, hold **BOOT** while plugging in USB to enter the bootloader.
 
-## Bridge protocol
+---
+
+## 📡 Bridge protocol
 
 One WebSocket at `/ws?token=…`. Text frames are JSON; binary frames are PCM (signed 16-bit little-endian, mono, 16 kHz).
 
-| direction | message |
+| Direction | Message |
 |---|---|
-| device → bridge | `{"type":"listen"}`, then binary mic frames, then `{"type":"end"}` |
-| device → bridge | `{"type":"cancel"}` (also interrupts a reply in progress) |
-| bridge → device | `{"type":"vis","e":[[ms,shape],…]}` mouth shapes, `ms` from the first speech byte of the turn |
-| bridge → device | binary PCM frames of the spoken reply, then `{"type":"audio_end"}` |
-| bridge → device | `{"type":"milestone"}` when the reply congratulates you |
-| bridge → device | `{"type":"error","text":"…"}` (followed by `audio_end`) |
+| Device → bridge | `{"type":"listen"}`, then binary mic frames, then `{"type":"end"}` |
+| Device → bridge | `{"type":"cancel"}` (also interrupts a reply in progress) |
+| Bridge → device | `{"type":"vis","e":[[ms,shape],…]}` mouth shapes, `ms` from the first speech byte of the turn |
+| Bridge → device | Binary PCM frames of the spoken reply, then `{"type":"audio_end"}` |
+| Bridge → device | `{"type":"milestone"}` when the reply congratulates you |
+| Bridge → device | `{"type":"error","text":"…"}` (followed by `audio_end`) |
 
 Mouth shapes: `0` rest, `1` wide open, `2` mid, `3` wide narrow, `4` round open, `5` small round, `6` lips pressed, `7` lip-on-teeth, `8` teeth/tongue. Piper's per-phoneme durations (needs the `onnx` package) set when each shape starts; the board counts samples handed to the speaker as its clock, minus 70 ms for the speaker's DMA buffering (`AUDIO_LAG_MS` in `main.c`).
 
-## Configuration reference (bridge)
+---
 
-| variable | meaning |
+## ⚙️ Configuration reference (bridge)
+
+| Variable | Meaning |
 |---|---|
-| `ZEUS_TOKEN` | shared secret; unset disables auth (LAN testing only) |
-| `ZEUS_PORT` | listen port (default 8765) |
+| `ZEUS_TOKEN` | Shared secret; unset disables auth (LAN testing only) |
+| `ZEUS_PORT` | Listen port (default 8765) |
 | `HERMES_URL`, `API_SERVER_KEY` | Hermes API; leave `HERMES_URL` unset for echo mode |
-| `HERMES_PROFILE`, `HERMES_MODEL` | profile routed via `/p/<profile>/`; model name (default `hermes-agent`) |
+| `HERMES_PROFILE`, `HERMES_MODEL` | Profile routed via `/p/<profile>/`; model name (default `hermes-agent`) |
 | `ZEUS_STT`, `ZEUS_TTS` | `whisper` / `piper`, or `stub` |
 | `ZEUS_WHISPER_MODEL`, `ZEUS_LANG`, `ZEUS_STT_HINT` | Whisper model size (`base`), language (`en`), words to spell correctly |
-| `ZEUS_PIPER_VOICE` | path to a Piper `.onnx` voice |
+| `ZEUS_PIPER_VOICE` | Path to a Piper `.onnx` voice |
 
 Spoken turns carry a short style instruction (one to three plain sentences, no markdown). A reply counts as a milestone when it matches `congrat…` or `well done` (`_CONGRATS` in `zeus_bridge.py`).
 
-## Things worth knowing
+---
+
+## 💡 Things worth knowing
 
 - **Why C and not MicroPython?** The first attempt used `lvgl_micropython`. Its SPD2010 display path never produced a clean image on this board (the IO-expander driver uses the wrong register layout for the TCA9554 and the display init never sends display-on), so the firmware moved to ESP-IDF.
 - **Rotation calibration.** `THETA_UP` in `zeus_fw/main/Imu/imu.c` is the accelerometer angle that means "upright" on the author's board and axis orientation. If the picture is off by a quarter turn, hold the board upright, read `atan2(ax, ay)` and set it.
 - **Rotation cost.** The picture is rotated in software (nearest neighbour, about 28 ms per frame) in addition to about 30 ms of JPEG decoding, which fits the 83 ms frame budget at 12 fps. Bilinear sampling would not fit.
 - **Security.** The Wi-Fi password lives in `secrets.h` on your machine and in the device flash; the Hermes API key lives only on the bridge host. Use a long random `ZEUS_TOKEN`; the token travels in the WebSocket URL on your LAN in clear text. Do not expose the bridge port beyond your LAN.
 
-## Credits
+---
+
+## 🙏 Credits
 
 [Waveshare](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-1.46) board drivers · [LVGL](https://lvgl.io) 8.3 · [esp_new_jpeg](https://github.com/espressif/idf-extra-components/tree/master/esp_new_jpeg) · [esp_websocket_client](https://components.espressif.com/components/espressif/esp_websocket_client) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) · [Piper](https://github.com/OHF-voice/piper1-gpl) · [Hermes Agent](https://github.com/NousResearch/hermes-agent).
 
-## Status and licence
+---
 
-A working prototype. Not yet done: a wake word ("Zeus"), switching between several agents, and tamagotchi-style stats. No licence has been chosen yet.
+## 🗺 Status and licence
+
+A working prototype.
+
+- [ ] Wake word ("Zeus")
+- [ ] Switching between several agents
+- [ ] Tamagotchi-style stats
+
+No licence has been chosen yet.
+
+---
+
+<div align="center">
+
+Maintained by **themani-dev** · Hardware-specific paths and secrets stay off this repo.
+
+</div>
