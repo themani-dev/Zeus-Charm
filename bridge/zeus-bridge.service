@@ -1,0 +1,16 @@
+# systemd user service: copy to ~/.config/systemd/user/ then
+#   systemctl --user daemon-reload && systemctl --user enable --now zeus-bridge
+# Assumes the bridge lives in ~/zeus-bridge with a .venv and a .env (see env.example).
+[Unit]
+Description=Zeus device bridge (WebSocket to Hermes API)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/zeus-bridge
+EnvironmentFile=%h/zeus-bridge/.env
+ExecStart=%h/zeus-bridge/.venv/bin/python %h/zeus-bridge/zeus_bridge.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

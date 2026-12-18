@@ -1,0 +1,19 @@
+# build output and fetched dependencies
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+# local secrets and environments
+secrets.h
+.env
+.venv/
+__pycache__/
+# Waveshare board drivers are fetched by tools/fetch_vendor.sh, not stored here
+zeus_fw/main/I2C_Driver/
+zeus_fw/main/EXIO/
+zeus_fw/main/LCD_Driver/
+zeus_fw/main/Touch_Driver/
+zeus_fw/main/LVGL_Driver/
+zeus_fw/main/QMI8658/
+# your own avatar artwork and the packed image
+media/
